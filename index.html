@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width,initial-scale=1">
-<title>阿加莎·克里斯蒂 · 推理小说图书馆</title>
+<title>推理小说图书馆 · 阿加莎·克里斯蒂与东野圭吾</title>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
 <link href="https://fonts.googleapis.com/css2?family=DM+Mono:wght@400;500&family=Newsreader:ital,wght@0,400;0,500;1,400&family=Oswald:wght@500;600&display=swap" rel="stylesheet">
@@ -85,8 +85,19 @@ body.started .mask>span{transform:none}
 #list .page-inner{max-width:1440px;margin:0 auto;padding:calc(96*var(--w)) calc(48*var(--w)) calc(80*var(--w))}
 .list-head{display:flex;align-items:flex-end;justify-content:space-between;gap:20px;flex-wrap:wrap;margin-bottom:calc(30*var(--w))}
 .list-title{font-family:var(--display);font-weight:600;font-size:calc(38*var(--w));text-transform:uppercase;margin:0}
-.list-search{height:calc(42*var(--w));min-height:36px;width:calc(300*var(--w));min-width:200px;border:1px solid var(--ink-35);border-radius:99px;padding:0 calc(16*var(--w));font-family:var(--sans);font-size:max(12px,calc(13*var(--w)));background:transparent;color:var(--ink);outline:none}
+.search-wrap{display:flex;align-items:center;gap:12px;flex-wrap:wrap}
+.list-search{height:calc(42*var(--w));min-height:36px;width:calc(360*var(--w));min-width:220px;border:1px solid var(--ink-35);border-radius:99px;padding:0 calc(16*var(--w));font-family:var(--sans);font-size:max(12px,calc(13*var(--w)));background:transparent;color:var(--ink);outline:none}
 .list-search:focus{border-color:var(--ink)}
+.search-modes{display:flex;border:1px solid var(--ink-35);border-radius:99px;padding:2px;gap:2px}
+.search-modes button{font-family:var(--mono);font-size:11px;letter-spacing:.06em;padding:6px 14px;min-height:28px;border-radius:99px}
+.search-modes button.on{background:var(--ink);color:var(--wall)}
+.search-status{font-family:var(--mono);font-size:11px;opacity:.6;margin-bottom:16px;min-height:16px}
+.search-results{display:flex;flex-direction:column;gap:14px;margin-bottom:30px}
+.search-result{border-bottom:1px solid var(--ink-15);padding-bottom:14px;cursor:pointer}
+.search-result h4{font-family:var(--serif);font-weight:500;font-size:16px;margin:0 0 4px}
+.search-result .meta{font-family:var(--mono);font-size:10px;opacity:.55;margin-bottom:8px}
+.search-result p{font-family:var(--sans);font-size:13px;line-height:1.7;color:var(--ink-60);margin:0}
+.search-result mark{background:var(--chip-on);color:var(--ink);padding:0 2px}
 .filter-row{display:flex;flex-wrap:wrap;gap:calc(8*var(--w));margin-bottom:calc(30*var(--w))}
 .filter-row button{border:1px solid var(--ink-35);border-radius:99px;padding:6px 14px;font-family:var(--mono);font-size:max(11px,calc(10.5*var(--w)));min-height:28px;transition:background .2s,border-color .2s}
 .filter-row button.on{background:var(--chip-on);border-color:var(--ink)}
@@ -211,11 +222,11 @@ body.started .mask>span{transform:none}
 </head>
 <body>
 <header class="nav" id="nav">
-  <a class="logo nav-child" href="#" id="navLogo">阿加莎·克里斯蒂</a>
+  <a class="logo nav-child" href="#" id="navLogo">推理小说图书馆</a>
   <nav class="nav-links nav-child">
     <a href="#" id="navIndex">书架</a>
     <a href="#" id="navShop">全部小说</a>
-    <a href="#" id="navAbout">侦探们</a>
+    <a href="#" id="navAbout">全文检索</a>
   </nav>
   <div class="nav-right">
     <button class="search-pill nav-child" id="searchBtn"><span>搜索书名…</span><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.6"><circle cx="11" cy="11" r="7"/><path d="m20 20-4-4"/></svg><span class="kbd">⌘K</span></button>
@@ -247,7 +258,7 @@ body.started .mask>span{transform:none}
     <button id="toggleList">书目</button>
   </div>
   <div class="caption">
-    <span class="mask kicker-mask" style="--i:2"><span>THE DETECTIVE LIBRARY · 79 NOVELS</span></span>
+    <span class="mask kicker-mask" style="--i:2"><span id="homeKicker">THE DETECTIVE LIBRARY</span></span>
     <div class="caption-row">
       <h1 class="cn"><span class="mask" style="--i:3"><span><span class="word">推理小说图书馆</span></span></span></h1>
       <button class="enter mask" style="--i:4" id="enterBtn"><span>进入全部书目 →</span></button>
@@ -259,10 +270,15 @@ body.started .mask>span{transform:none}
 <section class="page" id="list" aria-label="全部小说">
   <div class="page-inner">
     <div class="list-head">
-      <h2 class="list-title">全部书目 · 79 部推理小说</h2>
-      <input class="list-search" id="listSearch" placeholder="搜索书名、年份或系列…" autocomplete="off">
+      <h2 class="list-title" id="listTitle">全部书目</h2>
+      <div class="search-wrap">
+        <input class="list-search" id="listSearch" placeholder="搜索书名、作者、系列，或全文搜索…" autocomplete="off">
+        <div class="search-modes"><button data-mode="title" class="on">书目</button><button data-mode="full">全文</button></div>
+      </div>
     </div>
     <div class="filter-row" id="filterRow"></div>
+    <div class="search-status" id="searchStatus"></div>
+    <div class="search-results" id="searchResults"></div>
     <div class="list-grid" id="listGrid"></div>
     <div class="list-empty" id="listEmpty" style="display:none">没有找到匹配的小说</div>
   </div>
@@ -329,7 +345,7 @@ function loadBook(id,cb){
   document.body.appendChild(s);
 }
 function coverStyle(m){return `--c1:${m.color};--c2:${m.accent}`}
-function coverHTML(m,cls){return `<div class="${cls}" style="${coverStyle(m)}"><span class="cover-title">${esc(m.title)}</span><span class="cover-year">${m.year}</span><span class="cover-author">阿加莎·克里斯蒂</span></div>`}
+function coverHTML(m,cls){return `<div class="${cls}" style="${coverStyle(m)}"><span class="cover-title">${esc(m.title)}</span><span class="cover-year">${m.year||''}</span><span class="cover-author">${esc(m.author||'')}</span></div>`}
 
 /* ---------- 3D scene ---------- */
 const R=18,RIN=12.2,H=6.2,PW=1.18,PH=1.62,PY=1.95,STEP=Math.PI*2/48,D=0.10;
@@ -383,19 +399,19 @@ function coverTexture(m){
   lines.forEach((line,i)=>ctx.fillText(line,283,startY+i*76));
   ctx.shadowBlur=0;
   ctx.font='400 24px "Microsoft YaHei",sans-serif';ctx.fillStyle='rgba(255,255,255,.92)';
-  ctx.fillText('阿加莎·克里斯蒂',283,640);
+  ctx.fillText(m.author||'',283,640);
   ctx.font="400 22px 'DM Mono',monospace";ctx.fillStyle='rgba(255,255,255,.75)';
-  ctx.fillText(String(m.year),283,684);
+  ctx.fillText(String(m.year||''),283,684);
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
 }
 function labelTexture(m){
   const c=document.createElement('canvas');c.width=640;c.height=260;
   const ctx=c.getContext('2d');ctx.clearRect(0,0,640,260);ctx.fillStyle='#3A3550';
-  ctx.font='500 44px "Microsoft YaHei","PingFang SC",sans-serif';ctx.fillText('阿加莎·克里斯蒂',30,62);
+  ctx.font='500 44px "Microsoft YaHei","PingFang SC",sans-serif';ctx.fillText(m.author||'',30,62);
   ctx.font='500 52px "Microsoft YaHei","PingFang SC",sans-serif';
   const lines=wrapText(ctx,m.title,580,2);lines.forEach((l,i)=>ctx.fillText(l,30,132+i*62));
   ctx.globalAlpha=.7;ctx.font="400 28px 'DM Mono',monospace";
-  ctx.fillText(`${m.year} · DETECTIVE FICTION`,30,225);ctx.globalAlpha=1;
+  ctx.fillText(`${m.year||''} · DETECTIVE FICTION`,30,225);ctx.globalAlpha=1;
   const t=new THREE.CanvasTexture(c);t.encoding=THREE.sRGBEncoding;return t;
 }
 function buildScene(){
@@ -535,21 +551,78 @@ gallery.addEventListener('wheel',e=>{
   targetTh+=-(e.deltaMode===1?e.deltaY*33:e.deltaY)*.0016;autoResumeAt=performance.now()+2500;
 },{passive:false});
 
-/* ---------- list ---------- */
-let filterSeries='';
+/* ---------- list & search ---------- */
+let filterSeries='', searchMode='title', searchIndex=null, searchLoading=false, searchTimer=null, searchWaiters=[];
 function renderFilter(){
-  const set=[...new Set(META.map(m=>m.series))];
-  $('filterRow').innerHTML=`<button data-s="" class="${filterSeries?'':'on'}">全部</button>`+set.map(s=>`<button data-s="${esc(s)}" class="${filterSeries===s?'on':''}">${esc(s)}</button>`).join('');
+  const authors=[...new Set(META.map(m=>m.author).filter(Boolean))];
+  const series=[...new Set(META.map(m=>m.series))];
+  const btn=(key,val,label)=>`<button data-s="${esc(val)}" data-k="${key}" class="${filterSeries===val?'on':''}">${esc(label)}</button>`;
+  const seen=new Set(authors);
+  $('filterRow').innerHTML=btn('all','','全部')+authors.map(a=>btn('author',a,a)).join('')+series.filter(s=>!seen.has(s)).map(s=>btn('series',s,s)).join('');
+}
+function loadSearchIndex(cb){
+  if(searchIndex)return cb(true);
+  searchWaiters.push(cb);
+  if(searchLoading)return;
+  searchLoading=true;
+  $('searchStatus').textContent='正在加载全文索引…';
+  const s=document.createElement('script');
+  s.src='books/search-index.js';
+  s.onload=()=>{searchIndex=window.SEARCH_INDEX||[];searchLoading=false;searchWaiters.splice(0).forEach(f=>f(true))};
+  s.onerror=()=>{searchLoading=false;$('searchStatus').textContent='全文索引加载失败';searchWaiters.splice(0).forEach(f=>f(false))};
+  document.body.appendChild(s);
+}
+function highlight(text,q){
+  const i=text.toLowerCase().indexOf(q);
+  if(i<0)return esc(text);
+  return esc(text.slice(0,i))+'<mark>'+esc(text.slice(i,i+q.length))+'</mark>'+esc(text.slice(i+q.length));
+}
+function renderFullResults(q){
+  $('listGrid').innerHTML='';$('listEmpty').style.display='none';
+  loadSearchIndex(ok=>{
+    if(!ok)return;
+    const q=$('listSearch').value.trim().toLowerCase();
+    if(!q){$('searchResults').innerHTML='';$('searchStatus').textContent='';return}
+    const ql=q.toLowerCase(), results=[];
+    for(const b of searchIndex){
+      if(filterSeries&&b.author!==filterSeries&&b.series!==filterSeries)continue;
+      let found=0;
+      for(const ch of b.chunks){
+        const t=ch.t.toLowerCase();
+        let from=0,pos;
+        while((pos=t.indexOf(ql,from))>=0&&found<3){
+          const start=Math.max(0,pos-60),end=Math.min(ch.t.length,pos+q.length+90);
+          results.push({book:b,chapter:ch.c,text:ch.t.slice(start,end)});
+          found++;from=pos+q.length;
+        }
+        if(found>=3)break;
+      }
+    }
+    $('searchStatus').textContent=`在 ${searchIndex.length} 本书中找到 ${results.length} 处匹配`;
+    $('searchResults').innerHTML=results.slice(0,60).map(r=>{
+      const m=META[r.book.id];
+      return `<div class="search-result" data-id="${r.book.id}" data-ch="${r.chapter}"><h4>${esc(r.book.title)}</h4><div class="meta">${esc(r.book.author)} · ${esc(r.book.series)} · 第 ${r.chapter+1} 部分</div><p>${highlight(r.text,q)}</p></div>`;
+    }).join('');
+  });
 }
 function renderList(){
   const q=$('listSearch').value.trim().toLowerCase();
-  const items=META.filter(m=>(!filterSeries||m.series===filterSeries)&&(!q||m.title.toLowerCase().includes(q)||String(m.year).includes(q)||m.series.toLowerCase().includes(q)));
-  $('listGrid').innerHTML=items.map(m=>`<div class="list-card" data-id="${m.id}">${coverHTML(m,'book-cover')}<h4>${esc(m.title)}</h4><p>${m.year} · ${esc(m.series)}</p></div>`).join('');
+  if(searchMode==='full'){renderFullResults(q);return}
+  $('searchResults').innerHTML='';$('searchStatus').textContent='';
+  const items=META.filter(m=>(!filterSeries||m.author===filterSeries||m.series===filterSeries)&&(!q||m.title.toLowerCase().includes(q)||m.author.toLowerCase().includes(q)||String(m.year).includes(q)||m.series.toLowerCase().includes(q)));
+  $('listGrid').innerHTML=items.map(m=>`<div class="list-card" data-id="${m.id}">${coverHTML(m,'book-cover')}<h4>${esc(m.title)}</h4><p>${esc(m.author)} · ${m.year||''} · ${esc(m.series)}</p></div>`).join('');
   $('listEmpty').style.display=items.length?'none':'block';
 }
 $('filterRow').addEventListener('click',e=>{const b=e.target.closest('[data-s]');if(!b)return;filterSeries=b.dataset.s;renderFilter();renderList()});
-$('listSearch').addEventListener('input',renderList);
+$('listSearch').addEventListener('input',()=>{clearTimeout(searchTimer);searchTimer=setTimeout(renderList,searchMode==='full'?350:0)});
+document.querySelectorAll('.search-modes button').forEach(b=>b.addEventListener('click',()=>{
+  searchMode=b.dataset.mode;
+  document.querySelectorAll('.search-modes button').forEach(x=>x.classList.toggle('on',x===b));
+  $('listSearch').placeholder=searchMode==='full'?'输入词语，搜索所有小说正文…':'搜索书名、作者、系列或年份…';
+  renderList();
+}));
 $('listGrid').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(c)openBook(Number(c.dataset.id))});
+$('searchResults').addEventListener('click',e=>{const c=e.target.closest('[data-id]');if(!c)return;openBook(Number(c.dataset.id),true,Number(c.dataset.ch))});
 
 /* ---------- reader ---------- */
 let currentId=null,currentChapter=0,scrollSaveTimer=null;
@@ -579,18 +652,18 @@ function scrollProgress(){
   const p=progress[currentId]||{chapter:currentChapter};p.ratio=ratio;p.ts=Date.now();progress[currentId]=p;
   clearTimeout(scrollSaveTimer);scrollSaveTimer=setTimeout(()=>{writeStore(STORE_PROGRESS,progress);renderDrawer()},400);
 }
-function openBook(id,fromList){
+function openBook(id,fromList,jumpChapter){
   const m=META[id];if(!m)return;
   $('toc').classList.toggle('hide',smallMQ.matches);
   closePages();lastIndex=id;currentId=id;
   $('readerTitle').textContent=m.title;
-  $('readerSub').textContent=`${m.author} · ${m.year} · ${m.series}`;
+  $('readerSub').textContent=`${m.author||''} · ${m.year||''} · ${m.series}`;
   $('reader').classList.add('open');$('nav').classList.add('solid');$('gui').classList.add('hidden');
   $('reading').innerHTML='<div class="loading">正在翻开书页…</div>';
   loadBook(id,book=>{
     if(!book||currentId!==id){$('reading').innerHTML='<div class="loading">这本书暂时无法打开，请稍后重试。</div>';return}
     const saved=progress[id]||{};
-    currentChapter=clamp(Number(saved.chapter)||0,0,book.chapters.length-1);
+    currentChapter=clamp(Number(jumpChapter??saved.chapter)||0,0,book.chapters.length-1);
     renderChapter(book,currentChapter);
     if(!fromList&&!reduced.matches){
       const el=$('reading');el.scrollTop=Math.max(0,(saved.ratio||0)*(el.scrollHeight-el.clientHeight));
@@ -662,7 +735,7 @@ function openGalleryView(){backToGallery();$('toggleGallery').classList.add('act
 $('navIndex').addEventListener('click',e=>{e.preventDefault();openGalleryView()});
 $('navLogo').addEventListener('click',e=>{e.preventDefault();openGalleryView()});
 $('navShop').addEventListener('click',e=>{e.preventDefault();openList()});
-$('navAbout').addEventListener('click',e=>{e.preventDefault();$('listSearch').value='波洛';openList()});
+$('navAbout').addEventListener('click',e=>{e.preventDefault();openList();document.querySelector('.search-modes button[data-mode="full"]').click();$('listSearch').focus()});
 $('searchBtn').addEventListener('click',()=>{$('listSearch').value='';openList();$('listSearch').focus()});
 $('enterBtn').addEventListener('click',openList);
 $('fallbackList').addEventListener('click',openList);
@@ -703,6 +776,8 @@ function startIntro(){
 }
 
 /* ---------- boot ---------- */
+$('homeKicker').textContent=`THE DETECTIVE LIBRARY · ${META.length} NOVELS`;
+$('listTitle').textContent=`全部书目 · ${META.length} 部推理小说`;
 renderFilter();renderList();renderDrawer();applyPrefs({});
 buildScene();
 if(renderer)requestAnimationFrame(loop);else{
